@@ -38,8 +38,8 @@
 </div>
 <div class="card" id="card" style="display:none">
   <div class="sec-title"><span class="dot"></span>点击获取资源</div>
-  <p class="desc">点击下方按钮复制链接并打开夸克；若未自动打开，请复制链接在浏览器中打开。</p>
-  <a class="btn-open" id="openBtn" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="7" y="3" width="10" height="18" rx="5"/><line x1="12" y1="7" x2="12" y2="10"/></svg><span>点击获取资源</span></a>
+  <p class="desc">点击下方按钮获取资源；若未自动打开，请复制链接在浏览器中打开。</p>
+  <a class="btn-open" id="openBtn" href="#"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="7" y="3" width="10" height="18" rx="5"/><line x1="12" y1="7" x2="12" y2="10"/></svg><span>点击获取资源</span></a>
   <div class="divider"></div>
   <div class="section">
     <div class="sec-title"><span class="dot small"></span>网盘链接</div>
@@ -63,38 +63,27 @@
   var url = 'https://pan.quark.cn/s/' + id;
   var isMobile = /Mobi|Android|iPhone|iPad|iPod|Windows Phone/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
   if(!isMobile){ location.replace(url); return; }
+  function uuid(){
+    if(window.crypto && crypto.randomUUID){ return crypto.randomUUID(); }
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c){ var r = Math.random()*16|0; return (c=='x'?r:(r&0x3|0x8)).toString(16); });
+  }
+  function buildUlcall(id){
+    var fr = /Android/i.test(navigator.userAgent) ? 'android' : 'ios';
+    function qkParams(dn){
+      return { statParams: { entry: 'share', platform: 'safari', share_dn: dn, h5Ver: '0.1.55' },
+        flutter_view_mode: { immerse: true },
+        params: { action: 'share', query: { pwd_id: id, passcode: '', user_token: '' } } };
+    }
+    function myquark(dn){
+      return 'https://www.myquark.cn/?entry=buwang_others&qk_tech=flutter&qk_biz=cloud_disk&qk_module=' + encodeURIComponent('/clouddrive/main') + '&qk_params=' + encodeURIComponent(JSON.stringify(qkParams(dn)));
+    }
+    var ucLink = 'qkcloudlink://www.uc.cn/ca7b1fad21e741b3a4aa4284ce58d686?src_ch=kkcloud@product_wangpan_share&action=open_url&url=' + encodeURIComponent(myquark(uuid()));
+    var ucLink2 = 'qklink://www.uc.cn/656bdcddd4758b39206a8181c91a7d14?src_ch=kk@product_wangpan_share7&action=open_url&url=' + encodeURIComponent(myquark(uuid()));
+    var downLink = 'https://unet.ucweb.com/quarkbrowser/ulcall?st_name=JSSDK&appkey=656bdcddd4758b39206a8181c91a7d14&ch=kk%40product_wangpan_share7&bid=36729&pkg=com.quark.browser&fr=' + fr + '&fromULcall=1&ucLink=' + encodeURIComponent(ucLink2) + '&downLink=' + encodeURIComponent('https://download.quark.cn/download/quark?ch=kk@product_wangpan_share7');
+    return 'https://unet.ucweb.com/quarkcloud/ulcall?st_name=JSSDK&appkey=ca7b1fad21e741b3a4aa4284ce58d686&ch=kkcloud%40product_wangpan_share&bid=37281&pkg=com.quark.clouddrive&fr=' + fr + '&fromULcall=1&ucLink=' + encodeURIComponent(ucLink) + '&downLink=' + encodeURIComponent(downLink);
+  }
   var openBtn = document.getElementById('openBtn');
-  openBtn.href = url;
-  openBtn.addEventListener('click', function(e){
-    e.preventDefault();
-    var label = openBtn.querySelector('span');
-    if(label){ label.textContent = '已复制，正在打开…'; setTimeout(function(){ label.textContent = '点击获取资源'; }, 2500); }
-    function wakeApp(){
-      var opened = false;
-      document.addEventListener('visibilitychange', function(){ if(document.hidden){ opened = true; } });
-      window.addEventListener('pagehide', function(){ opened = true; });
-      var iframe = document.createElement('iframe');
-      iframe.style.display = 'none';
-      iframe.src = 'quark://';
-      document.body.appendChild(iframe);
-      setTimeout(function(){
-        document.body.removeChild(iframe);
-        if(!opened){ location.href = url; }
-      }, 1800);
-    }
-    function copyLink(cb){
-      if(navigator.clipboard && navigator.clipboard.writeText){
-        navigator.clipboard.writeText(url).then(cb).catch(function(){ cb(); });
-      } else {
-        var ta=document.createElement('textarea'); ta.value=url; ta.style.position='fixed'; ta.style.opacity='0';
-        document.body.appendChild(ta); ta.select();
-        try{ document.execCommand('copy'); }catch(err){}
-        document.body.removeChild(ta);
-        cb();
-      }
-    }
-    copyLink(wakeApp);
-  });
+  openBtn.href = buildUlcall(id);
   document.getElementById('linkBox').textContent = url;
   document.getElementById('card').style.display='block';
   var btn = document.getElementById('copyBtn');
