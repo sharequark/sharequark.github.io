@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>夸克中转站</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif; background:linear-gradient(180deg,#e9edf4 0%,#dde3ec 100%); min-height:100vh; padding:24px 16px; color:#1a1a2e; }
+  .card { max-width:560px; margin:32px auto 0; background:#fff; border-radius:24px; padding:30px 24px 26px; box-shadow:0 8px 30px rgba(60,80,120,.12); }
+  .header { display:flex; align-items:center; justify-content:center; gap:10px; padding-bottom:20px; border-bottom:1px solid #eee; }
+  .logo { width:44px; height:44px; border-radius:50%; background:#2f6bff; color:#fff; font-size:26px; font-weight:800; display:flex; align-items:center; justify-content:center; flex:none; }
+  .header h1 { font-size:26px; font-weight:800; color:#1a1a2e; }
+  .desc { margin-top:18px; text-align:center; font-size:15px; line-height:1.8; color:#666; }
+  .section { padding:22px 4px 0; }
+  .input { width:100%; padding:15px 16px; border:1px solid #ddd; border-radius:12px; font-size:15px; font-family:inherit; outline:none; }
+  .input:focus { border-color:#2b5cff; }
+  .btn-open { display:block; width:100%; margin-top:16px; background:#2b5cff; color:#fff; text-align:center; text-decoration:none; font-size:18px; font-weight:700; padding:17px 0; border-radius:14px; cursor:pointer; border:none; font-family:inherit; }
+  .btn-open:active { opacity:.85; }
+  .link-box { margin-top:16px; background:#f3f5f8; border-radius:12px; padding:15px 16px; font-size:15px; color:#333; word-break:break-all; line-height:1.6; }
+  .copy-wrap { text-align:center; margin-top:20px; }
+  .btn-copy { display:inline-block; border:none; cursor:pointer; background:#e9efff; color:#2b5cff; font-size:16px; font-weight:700; padding:13px 34px; border-radius:999px; font-family:inherit; }
+  .btn-copy.done { background:#2b5cff; color:#fff; }
+  .hint { margin-top:18px; text-align:center; font-size:13.5px; line-height:1.8; color:#999; word-break:break-all; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="header">
+    <div class="logo">Q</div>
+    <h1>夸克中转站</h1>
+  </div>
+  <p class="desc">把夸克分享链接变成中转短链<br>手机打开显示复制页，电脑直接跳转到夸克</p>
+  <div class="section">
+    <input class="input" id="input" type="text" placeholder="粘贴夸克分享链接，如 https://pan.quark.cn/s/xxxx" autocomplete="off">
+    <button class="btn-open" id="genBtn">生成中转链接</button>
+    <div id="result" style="display:none">
+      <div class="link-box" id="outLink"></div>
+      <div class="copy-wrap"><button class="btn-copy" id="copyBtn">复制中转链接</button></div>
+    </div>
+    <p class="hint">也可以直接访问 /分享ID，例如 <span id="demo"></span></p>
+  </div>
+</div>
+<script>
+(function(){
+  document.getElementById('demo').textContent = location.origin + '/d7cd65fcf01b';
+  var input = document.getElementById('input');
+  var result = document.getElementById('result');
+  var outLink = document.getElementById('outLink');
+  var copyBtn = document.getElementById('copyBtn');
+  function gen(){
+    var v = input.value.trim();
+    var m = v.match(/pan\.quark\.cn\/s\/([A-Za-z0-9]+)/) || v.match(/^([A-Za-z0-9]{8,})$/);
+    if(!m){ outLink.textContent = '识别不到分享ID，请粘贴完整的夸克分享链接'; result.style.display='block'; return; }
+    var link = location.origin + '/' + m[1];
+    outLink.textContent = link;
+    result.style.display='block';
+    copyBtn.textContent = '复制中转链接';
+    copyBtn.classList.remove('done');
+  }
+  document.getElementById('genBtn').addEventListener('click', gen);
+  input.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ gen(); } });
+  copyBtn.addEventListener('click', function(){
+    var text = outLink.textContent;
+    if(!text || text.indexOf('http') !== 0){ return; }
+    function done(){ copyBtn.textContent='已复制'; copyBtn.classList.add('done'); setTimeout(function(){ copyBtn.textContent='复制中转链接'; copyBtn.classList.remove('done'); },2000); }
+    function fallback(){
+      var ta=document.createElement('textarea'); ta.value=text; ta.style.position='fixed'; ta.style.opacity='0';
+      document.body.appendChild(ta); ta.select();
+      try{ document.execCommand('copy'); done(); }catch(e){ copyBtn.textContent='复制失败，请长按复制'; }
+      document.body.removeChild(ta);
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done).catch(function(){ fallback(); });
+    } else { fallback(); }
+  });
+})();
+</script>
+</body>
+</html>

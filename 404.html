@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>夸克网盘分享</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif; background:linear-gradient(180deg,#e9edf4 0%,#dde3ec 100%); min-height:100vh; padding:24px 16px; color:#1a1a2e; }
+  .card { max-width:560px; margin:32px auto 0; background:#fff; border-radius:24px; padding:30px 24px 26px; box-shadow:0 8px 30px rgba(60,80,120,.12); }
+  .header { display:flex; align-items:center; justify-content:center; gap:10px; padding-bottom:20px; border-bottom:1px solid #eee; }
+  .logo { width:44px; height:44px; border-radius:50%; background:#2f6bff; color:#fff; font-size:26px; font-weight:800; display:flex; align-items:center; justify-content:center; flex:none; }
+  .header h1 { font-size:26px; font-weight:800; color:#1a1a2e; }
+  .section { padding:22px 4px 0; }
+  .sec-title { display:flex; align-items:center; gap:8px; font-size:20px; font-weight:700; }
+  .dot { width:9px; height:9px; border-radius:50%; background:#2f6bff; flex:none; }
+  .desc { margin-top:10px; font-size:15px; line-height:1.8; color:#666; }
+  .btn-open { display:block; width:100%; margin-top:18px; background:#2b5cff; color:#fff; text-align:center; text-decoration:none; font-size:18px; font-weight:700; padding:17px 0; border-radius:14px; }
+  .btn-open:active { opacity:.85; }
+  .link-box { margin-top:14px; background:#f3f5f8; border-radius:12px; padding:15px 16px; font-size:15px; color:#333; word-break:break-all; line-height:1.6; }
+  .copy-wrap { text-align:center; margin-top:20px; }
+  .btn-copy { display:inline-block; border:none; cursor:pointer; background:#e9efff; color:#2b5cff; font-size:16px; font-weight:700; padding:13px 34px; border-radius:999px; font-family:inherit; }
+  .btn-copy.done { background:#2b5cff; color:#fff; }
+  .hint { margin-top:18px; text-align:center; font-size:13.5px; line-height:1.8; color:#999; }
+  .divider { height:1px; background:#eee; margin-top:22px; }
+  .error { text-align:center; padding:30px 0 10px; color:#666; font-size:15px; line-height:1.8; }
+</style>
+</head>
+<body>
+<div class="card" id="card" style="display:none">
+  <div class="header">
+    <div class="logo">Q</div>
+    <h1>夸克网盘分享</h1>
+  </div>
+  <div class="section">
+    <div class="sec-title"><span class="dot"></span>打开资源</div>
+    <p class="desc">点击按钮唤起夸克并自动跳转。若未打开，请复制链接到浏览器自行打开。</p>
+    <a class="btn-open" id="openBtn" href="#">打开夸克 App</a>
+  </div>
+  <div class="divider"></div>
+  <div class="section">
+    <div class="sec-title"><span class="dot"></span>网盘链接</div>
+    <div class="link-box" id="linkBox"></div>
+    <div class="copy-wrap"><button class="btn-copy" id="copyBtn">复制夸克链接</button></div>
+    <p class="hint">打开 App 没反应？也可以复制夸克链接，再用 Safari、Chrome 或夸克 APP 打开。</p>
+  </div>
+</div>
+<div class="card" id="errCard" style="display:none">
+  <div class="header"><div class="logo">Q</div><h1>夸克网盘分享</h1></div>
+  <p class="error">链接无效，请检查地址是否正确。<br>正确格式：/夸克分享ID</p>
+</div>
+<script>
+(function(){
+  var m = location.pathname.match(/^\/([A-Za-z0-9]+)\/?$/);
+  var q = new URLSearchParams(location.search).get('id');
+  var id = m ? m[1] : (q || '');
+  if(!id){ document.getElementById('errCard').style.display='block'; return; }
+  var url = 'https://pan.quark.cn/s/' + id;
+  var isMobile = /Mobi|Android|iPhone|iPad|iPod|Windows Phone/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
+  if(!isMobile){ location.replace(url); return; }
+  document.getElementById('openBtn').href = url;
+  document.getElementById('linkBox').textContent = url;
+  document.getElementById('card').style.display='block';
+  var btn = document.getElementById('copyBtn');
+  btn.addEventListener('click', function(){
+    function done(){ btn.textContent='已复制'; btn.classList.add('done'); setTimeout(function(){ btn.textContent='复制夸克链接'; btn.classList.remove('done'); },2000); }
+    function fallback(){
+      var ta=document.createElement('textarea'); ta.value=url; ta.style.position='fixed'; ta.style.opacity='0';
+      document.body.appendChild(ta); ta.select();
+      try{ document.execCommand('copy'); done(); }catch(e){ btn.textContent='复制失败，请长按链接复制'; }
+      document.body.removeChild(ta);
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(done).catch(function(){ fallback(); });
+    } else { fallback(); }
+  });
+})();
+</script>
+</body>
+</html>
