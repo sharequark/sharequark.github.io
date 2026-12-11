@@ -38,8 +38,8 @@
 </div>
 <div class="card" id="card" style="display:none">
   <div class="sec-title"><span class="dot"></span>点击获取资源</div>
-  <p class="desc">点击下方按钮获取资源；若未自动打开，请复制链接在浏览器中打开。</p>
-  <a class="btn-open" id="openBtn" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="7" y="3" width="10" height="18" rx="5"/><line x1="12" y1="7" x2="12" y2="10"/></svg>点击获取资源</a>
+  <p class="desc">点击下方按钮复制链接并打开夸克；若未自动打开，请复制链接在浏览器中打开。</p>
+  <a class="btn-open" id="openBtn" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="7" y="3" width="10" height="18" rx="5"/><line x1="12" y1="7" x2="12" y2="10"/></svg><span>点击获取资源</span></a>
   <div class="divider"></div>
   <div class="section">
     <div class="sec-title"><span class="dot small"></span>网盘链接</div>
@@ -67,9 +67,33 @@
   openBtn.href = url;
   openBtn.addEventListener('click', function(e){
     e.preventDefault();
-    var w = null;
-    try { w = window.open(url, '_blank'); } catch(err){}
-    if(!w){ location.href = url; }
+    var label = openBtn.querySelector('span');
+    if(label){ label.textContent = '已复制，正在打开…'; setTimeout(function(){ label.textContent = '点击获取资源'; }, 2500); }
+    function wakeApp(){
+      var opened = false;
+      document.addEventListener('visibilitychange', function(){ if(document.hidden){ opened = true; } });
+      window.addEventListener('pagehide', function(){ opened = true; });
+      var iframe = document.createElement('iframe');
+      iframe.style.display = 'none';
+      iframe.src = 'quark://';
+      document.body.appendChild(iframe);
+      setTimeout(function(){
+        document.body.removeChild(iframe);
+        if(!opened){ location.href = url; }
+      }, 1800);
+    }
+    function copyLink(cb){
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(url).then(cb).catch(function(){ cb(); });
+      } else {
+        var ta=document.createElement('textarea'); ta.value=url; ta.style.position='fixed'; ta.style.opacity='0';
+        document.body.appendChild(ta); ta.select();
+        try{ document.execCommand('copy'); }catch(err){}
+        document.body.removeChild(ta);
+        cb();
+      }
+    }
+    copyLink(wakeApp);
   });
   document.getElementById('linkBox').textContent = url;
   document.getElementById('card').style.display='block';
