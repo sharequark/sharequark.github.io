@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>夸克</title>
+<script data-goatcounter="https://sharequark.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; }
   body { font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif; background:linear-gradient(180deg,#cfe6ff 0%,#e6f1ff 55%,#f3f8ff 100%); min-height:100vh; padding:36px 16px 24px; color:#1a1a2e; }
@@ -62,7 +63,7 @@
   if(!id){ document.getElementById('errCard').style.display='block'; return; }
   var url = 'https://pan.quark.cn/s/' + id;
   var isMobile = /Mobi|Android|iPhone|iPad|iPod|Windows Phone/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
-  if(!isMobile){ location.replace(url); return; }
+  if(!isMobile){ setTimeout(function(){ location.replace(url); }, 500); return; }
   function uuid(){
     if(window.crypto && crypto.randomUUID){ return crypto.randomUUID(); }
     return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c){ var r = Math.random()*16|0; return (c=='x'?r:(r&0x3|0x8)).toString(16); });
